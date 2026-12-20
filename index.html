@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Souple</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+        <div class="sidebar">
+            <h2>S O U P L E</h2>
+            <div class="stat">
+                <p class="stat-label">CURRENT STREAK</p>
+                <p class="stat-value" id="currentStreak">0</p>
+            </div>
+
+            <div class="stat">
+                <p class="stat-label">TOP STREAK</p>
+                <p class="stat-value" id="topStreak">0</p>
+            </div>
+
+            <div class="stat">
+                <p class="stat-label">NEXT SOUP</p>
+                <p class="stat-value" id="countdown">00:00:00</p>
+            </div>
+        </div>
+        <div id="game">
+            <h1>S O U P L E</h1>
+            <div id="container">
+                <div id="bowl">
+                    <div id="grid"></div>
+                    <p id="swaps">SWAPS: 0</p>
+                </div>
+            </div>
+        </div>
+    </body>
+    <script src="./src/main.js" type="module"></script>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Swappable HTML Grid</title>
+  <style>
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 120px);
+      gap: 12px;
+      padding: 20px;
+    }
+
+    .item {
+      height: 120px;
+      background-color: #3b82f6;
+      color: white;
+      font-family: sans-serif;
+      font-size: 1.5rem;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      cursor: grab;
+      user-select: none;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .item.dragging {
+      opacity: 0.4;
+      cursor: grabbing;
+    }
+
+    .item.over {
+      border: 3px dashed #1e3a8a;
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="grid" id="grid">
+    <div class="item" draggable="true">1</div>
+    <div class="item" draggable="true">2</div>
+    <div class="item" draggable="true">3</div>
+    <div class="item" draggable="true">4</div>
+    <div class="item" draggable="true">5</div>
+    <div class="item" draggable="true">6</div>
+  </div>
+
+  <script>
+    const grid = document.getElementById('grid');
+    let draggedItem = null;
+
+    grid.addEventListener('dragstart', (e) => {
+      if (!e.target.classList.contains('item')) return;
+      draggedItem = e.target;
+      e.target.classList.add('dragging');
+    });
+
+    grid.addEventListener('dragend', (e) => {
+      if (!e.target.classList.contains('item')) return;
+      e.target.classList.remove('dragging');
+      document.querySelectorAll('.item').forEach(el => el.classList.remove('over'));
+    });
+
+    grid.addEventListener('dragover', (e) => {
+      e.preventDefault(); // Required to allow dropping
+    });
+
+    grid.addEventListener('dragenter', (e) => {
+      if (e.target.classList.contains('item') && e.target !== draggedItem) {
+        e.target.classList.add('over');
+      }
+    });
+
+    grid.addEventListener('dragleave', (e) => {
+      if (e.target.classList.contains('item')) {
+        e.target.classList.remove('over');
+      }
+    });
+
+    grid.addEventListener('drop', (e) => {
+      e.preventDefault();
+      const targetItem = e.target;
+
+      if (targetItem.classList.contains('item') && targetItem !== draggedItem) {
+        // Swap the two DOM nodes using a temporary placeholder
+        const placeholder = document.createElement('div');
+        grid.insertBefore(placeholder, draggedItem);
+        grid.insertBefore(draggedItem, targetItem);
+        grid.insertBefore(targetItem, placeholder);
+        grid.removeChild(placeholder);
+      }
+    });
+  </script>
+
+</body>
+</html>

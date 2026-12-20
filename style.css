@@ -1,0 +1,208 @@
+@import url('https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&display=swap');
+
+:root {
+    --unit: min(9vw / 16, 1vh);
+
+    --soupBase: #b12f20;
+    --soupShadow: #7d0f0f;
+
+    --letterBase: #BF7F43;
+    --letterShadow: #714122;
+    --letterHeavy: #391d16;
+
+    --semiBase: #c55a28;
+    --semiShadow: #5b2015;
+
+    --bgBase: #1e0a05;
+    --bgShadow: #140603;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    font-family: "Cherry Bomb One", system-ui;
+}
+
+body {
+    width: 100vw;
+    height: 100vh;
+
+    display: flex;
+    flex-direction: row;
+
+    overflow: hidden;
+
+    background-color: var(--bgBase);
+}
+
+#game {
+    width: 96vw;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    padding-top: calc(2 * var(--unit));
+    overflow: hidden;
+}
+
+@property --progress {
+    syntax: "<percentage>";
+    initial-value: 0%;
+    inherits: false;
+}
+
+h1 {
+    padding-bottom: calc(2 * var(--unit));
+    font-size: calc(10 * var(--unit));
+    user-select: none;
+
+    background: linear-gradient(
+        to right,
+        var(--soupBase) 0%,
+        var(--soupBase) var(--progress),
+        var(--letterBase) var(--progress),
+        var(--letterBase) 100%
+    );
+
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+
+    transition: --progress 1s ease-in-out;
+}
+
+#container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+#bowl {
+    width: calc(110 * var(--unit));
+    height: calc(65 * var(--unit));
+
+    border-radius: 100%;
+    background-color: var(--soupBase);
+
+    border: #7d0f0f solid calc(2 * var(--unit));
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0px calc(1 * var(--unit)) 0px calc(3 * var(--unit)) var(--bgShadow);
+}
+
+#grid {
+    display: grid;
+    padding: var(--unit);
+    grid-template-columns: repeat(4, calc(12 * var(--unit)));
+    grid-template-rows: repeat(4, calc(12 * var(--unit)));
+
+    opacity: 100%;
+
+    transition: opacity 0.8s ease;
+}
+
+#grid.fade {
+    opacity: 0%
+}
+
+.letter {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: calc(10 * var(--unit));
+    height: calc(10 * var(--unit));
+    margin: var(--unit);
+
+    background-color: var(--letterBase);
+
+    border-radius: calc(2 * var(--unit));
+
+    font-size: calc(7 * var(--unit));
+    color: var(--letterShadow);
+    text-transform: uppercase;
+
+    box-shadow: calc(1 * var(--unit)) calc(1 * var(--unit)) 0px 0px var(--soupShadow);
+
+    cursor: grab;
+    user-select: none;
+
+    transition: transform 0.25s ease, opacity 0.15s ease, color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.letter.dragging {
+    opacity: 0.4;
+    cursor: grabbing;
+}
+
+.letter.over:not(.correct), .letter:hover:not(.correct) {
+    transform: scale(0.9);
+}
+
+.letter.correct {
+    background-color: var(--soupShadow);
+    color: var(--soupBase);
+    box-shadow: 0px 0px 0px 0px var(--soupShadow);
+    transform: scale(0.9);
+    cursor: default;
+}
+
+.letter.almost {
+    background-color: var(--semiBase);
+    color: var(--semiShadow);
+}
+
+.spacer {
+    width: calc(2 * var(--unit));
+}
+
+p {
+    font-size: calc(6 * var(--unit));
+    color: var(--soupShadow);
+}
+
+
+.sidebar {
+    width: 20vw;
+    flex-shrink: 0;
+    margin-left: -18vw;
+
+    background-color: var(--letterBase);
+    border-right: var(--bgShadow) solid calc(2 * var(--unit));
+
+    transition: margin-left 0.4s ease;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: calc(5 * var(--unit));
+}
+
+.sidebar:hover {
+    margin-left: 0;
+}
+
+h2 {
+    font-size: calc(5 * var(--unit));
+    color: var(--letterHeavy);
+}
+
+.stat {
+    text-align: center;
+}
+
+.stat-label {
+    font-size: calc(2.5 * var(--unit));
+    color: var(--letterHeavy);
+}
+
+.stat-value {
+    font-size: calc(5 * var(--unit));
+    color: var(--letterShadow);
+}

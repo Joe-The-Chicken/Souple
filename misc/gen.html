@@ -1,0 +1,414 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exhaustive Word Grid Generator</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        max-width: 700px;
+        margin: 40px auto;
+        padding: 0 20px;
+        background: #f7f7f7;
+        color: #222;
+    }
+
+    textarea {
+        width: 100%;
+        height: 180px;
+        box-sizing: border-box;
+        padding: 12px;
+        font-family: monospace;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+    }
+
+    button {
+        padding: 11px 18px;
+        margin: 10px 5px 10px 0;
+        border: none;
+        border-radius: 6px;
+        background: #222;
+        color: white;
+        cursor: pointer;
+    }
+
+    button:disabled {
+        opacity: .4;
+        cursor: default;
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 5px;
+        max-width: 350px;
+        margin: 20px 0;
+    }
+
+    .cell {
+        aspect-ratio: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: white;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        font-size: 22px;
+        font-weight: bold;
+    }
+
+    #status {
+        margin: 15px 0;
+        line-height: 1.5;
+    }
+
+    #results {
+        font-family: monospace;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        max-height: 300px;
+        overflow-y: auto;
+        background: white;
+        padding: 12px;
+        border-radius: 6px;
+    }
+</style>
+</head>
+<body>
+
+<h1>Word Grid Generator</h1>
+<p>Find EVERY possible grid using the provided dictionary.</p>
+
+<label><b>Five-letter dictionary</b></label>
+<textarea id="dictionary"
+    placeholder="apple&#10;grape&#10;crane&#10;..."></textarea>
+
+<br>
+
+<button id="generate" onclick="startGeneration()">
+    Generate All Grids
+</button>
+
+<button id="export" onclick="exportResults()" disabled>
+    Export Array
+</button>
+
+<button id="stop" onclick="stopGeneration()" disabled>
+    Stop
+</button>
+
+<div id="status">Waiting for dictionary...</div>
+
+<div id="grid" class="grid"></div>
+
+<h3>Results</h3>
+<div id="results">No results yet.</div>
+
+<script>
+
+let words = [];
+let wordSet = new Set();
+let prefixes = new Set();
+
+let grid = [];
+let usedWords = new Set();
+
+let solutions = [];
+let nodes = 0;
+
+let running = false;
+let stopRequested = false;
+let iterator = null;
+
+let SIZE = 4;
+
+// --------------------------------------------------
+// PREPARE DICTIONARY
+// --------------------------------------------------
+
+function prepareDictionary(input) {
+    words = [...new Set(
+        input.toLowerCase()
+            .split(/[\s,;]+/)
+            .map(w => w.trim())
+    )];
+
+    wordSet = new Set(words);
+    prefixes = new Set();
+
+    for (const word of words) {
+        for (let i = 1; i <= SIZE; i++) {
+            prefixes.add(word.slice(0, i));
+        }
+    }
+}
+
+// --------------------------------------------------
+// PREFIX VALIDATION
+// --------------------------------------------------
+
+function validPrefixes() {
+    for (let col = 0; col < SIZE; col++) {
+        let prefix = "";
+
+        for (const row of grid) {
+            prefix += row[col];
+        }
+
+        if (!prefixes.has(prefix)) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+// --------------------------------------------------
+// FINAL VALIDATION
+// --------------------------------------------------
+
+function validSolution() {
+    const allWords = [...grid];
+
+    for (let col = 0; col < SIZE; col++) {
+        let word = "";
+
+        for (const row of grid) {
+            word += row[col];
+        }
+
+        if (!wordSet.has(word)) return false;
+
+        allWords.push(word);
+    }
+
+    // All 10 words must be unique.
+    return new Set(allWords).size === SIZE * 2;
+}
+
+// --------------------------------------------------
+// EXHAUSTIVE BACKTRACKING GENERATOR
+// --------------------------------------------------
+
+function* search() {
+
+    if (grid.length === SIZE) {
+        if (validSolution()) {
+            // Flatten the nxn grid into one string.
+            yield grid.join("");
+        }
+
+        return;
+    }
+
+    for (const word of words) {
+
+        if (stopRequested) return;
+
+        nodes++;
+
+        // Avoid repeated horizontal words.
+        if (usedWords.has(word)) continue;
+
+        grid.push(word);
+        usedWords.add(word);
+
+        // Only continue if all columns have
+        // a possible dictionary completion.
+        if (validPrefixes()) {
+            yield* search();
+        }
+
+        // Backtrack.
+        grid.pop();
+        usedWords.delete(word);
+
+        // Yield periodically so the browser
+        // can update the progress display.
+        if (nodes % 10000 === 0) {
+            yield null;
+        }
+
+        if (stopRequested) return;
+    }
+}
+
+// --------------------------------------------------
+// START GENERATION
+// --------------------------------------------------
+
+function startGeneration() {
+
+    if (running) return;
+
+    prepareDictionary(
+        document.getElementById("dictionary").value
+    );
+
+    if (words.length < 10) {
+        document.getElementById("status").textContent =
+            "Dictionary must contain at least 10 unique words.";
+        return;
+    }
+
+    grid = [];
+    usedWords = new Set();
+    solutions = [];
+    nodes = 0;
+
+    stopRequested = false;
+    running = true;
+
+    iterator = search();
+
+    document.getElementById("generate").disabled = true;
+    document.getElementById("stop").disabled = false;
+    document.getElementById("export").disabled = true;
+
+    document.getElementById("grid").innerHTML = "";
+    document.getElementById("results").textContent = "";
+
+    runChunk();
+}
+
+// --------------------------------------------------
+// ASYNCHRONOUS SEARCH EXECUTION
+// --------------------------------------------------
+
+function runChunk() {
+
+    if (stopRequested) {
+        finishGeneration(true);
+        return;
+    }
+
+    let result;
+
+    // Process until the generator yields a progress
+    // marker or finishes.
+    while (true) {
+
+        result = iterator.next();
+
+        if (result.done) {
+            finishGeneration(false);
+            return;
+        }
+
+        if (result.value === null) break;
+
+        solutions.push(result.value);
+    }
+
+    document.getElementById("status").textContent =
+        `Searching... ${nodes.toLocaleString()} candidates tested. ` +
+        `${solutions.length.toLocaleString()} grids found.`;
+
+    // Let the browser render before continuing.
+    setTimeout(runChunk, 0);
+}
+
+// --------------------------------------------------
+// FINISH
+// --------------------------------------------------
+
+function finishGeneration(stopped) {
+
+    running = false;
+    iterator = null;
+
+    document.getElementById("generate").disabled = false;
+    document.getElementById("stop").disabled = true;
+    document.getElementById("export").disabled =
+        solutions.length === 0;
+
+    document.getElementById("status").textContent =
+        `${stopped ? "Search stopped." : "Search complete!"}\n` +
+        `${solutions.length.toLocaleString()} unique grids found.\n` +
+        `${nodes.toLocaleString()} candidates tested.\n` +
+        `${words.length.toLocaleString()} dictionary words.`;
+
+    displayResults();
+}
+
+// --------------------------------------------------
+// STOP SEARCH
+// --------------------------------------------------
+
+function stopGeneration() {
+    stopRequested = true;
+}
+
+// --------------------------------------------------
+// DISPLAY RESULTS
+// --------------------------------------------------
+
+function displayResults() {
+
+    const results = document.getElementById("results");
+
+    results.textContent = solutions
+        .slice(0, 100)
+        .join("\n");
+
+    if (solutions.length > 100) {
+        results.textContent +=
+            `\n... and ${solutions.length - 100} more.`;
+    }
+
+    if (solutions.length > 0) {
+        displayGrid(solutions[0]);
+    }
+}
+
+// --------------------------------------------------
+// DISPLAY FIRST GRID
+// --------------------------------------------------
+
+function displayGrid(solution) {
+
+    const gridElement = document.getElementById("grid");
+    gridElement.innerHTML = "";
+
+    for (const letter of solution) {
+        const cell = document.createElement("div");
+        cell.className = "cell";
+        cell.textContent = letter.toUpperCase();
+
+        gridElement.appendChild(cell);
+    }
+}
+
+// --------------------------------------------------
+// EXPORT ALL GRIDS
+// --------------------------------------------------
+
+function exportResults() {
+
+    const output =
+        "const grids = " +
+        JSON.stringify(solutions, null, 4) +
+        ";\n";
+
+    const blob = new Blob(
+        [output],
+        { type: "text/javascript" }
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "word-grids.js";
+
+    link.click();
+
+    URL.revokeObjectURL(url);
+}
+
+</script>
+</body>
+</html>

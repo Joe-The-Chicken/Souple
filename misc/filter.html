@@ -1,0 +1,184 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Word Frequency Filter</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 750px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 250px;
+            box-sizing: border-box;
+            margin: 12px 0;
+        }
+
+        button {
+            padding: 10px 18px;
+            cursor: pointer;
+        }
+
+        pre {
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Word Frequency Filter</h2>
+
+    <p>Paste your dictionary below:</p>
+
+    <textarea id="dictionary"
+        placeholder="Paste words here..."></textarea>
+
+    <p>
+        Number of words to keep:
+        <input id="target" type="number" value="2500">
+    </p>
+
+    <p>
+        <label>
+            <input type="checkbox" id="excludeUppercase">
+            Exclude entries originally written in all uppercase
+        </label>
+    </p>
+
+    <button id="filterButton" onclick="filterDictionary()">
+        Filter dictionary
+    </button>
+
+    <p id="status"></p>
+    <pre id="results"></pre>
+
+    <script>
+        const FREQUENCY_URL =
+            "https://raw.githubusercontent.com/aparrish/wordfreq-en-25000/master/wordfreq-en-25000-log.json";
+
+        async function filterDictionary() {
+            const button = document.getElementById("filterButton");
+            const status = document.getElementById("status");
+            const results = document.getElementById("results");
+
+            button.disabled = true;
+            results.textContent = "";
+
+            try {
+                status.textContent = "Loading frequency database...";
+
+                const response = await fetch(FREQUENCY_URL);
+
+                if (!response.ok) {
+                    throw new Error(
+                        `Frequency database returned HTTP ${response.status}`
+                    );
+                }
+
+                const frequencyData = await response.json();
+
+                // Each entry is [word, log-frequency].
+                const frequencyMap = new Map(
+                    frequencyData.map(([word, frequency]) => [
+                        word,
+                        frequency
+                    ])
+                );
+
+                status.textContent = "Reading dictionary...";
+
+                const input = document.getElementById("dictionary").value;
+
+                const excludeUppercase =
+                    document.getElementById("excludeUppercase").checked;
+
+                const tokens = input.split(/[\s,;]+/);
+
+                const words = [];
+                const seen = new Set();
+
+                for (const token of tokens) {
+                    const original = token.trim().replace(
+                        /^[^a-zA-Z]+|[^a-zA-Z]+$/g,
+                        ""
+                    );
+
+                    if (excludeUppercase &&
+                        original === original.toUpperCase()) {
+                        continue;
+                    }
+
+                    const word = original.toLowerCase();
+
+                    if (!seen.has(word)) {
+                        seen.add(word);
+                        words.push(word);
+                    }
+                }
+
+                status.textContent = "Ranking words...";
+
+                const ranked = words
+                    .filter(word => frequencyMap.has(word))
+                    .map(word => ({
+                        word,
+                        frequency: frequencyMap.get(word)
+                    }))
+                    // Less negative log-frequency = more common.
+                    .sort((a, b) => b.frequency - a.frequency);
+
+                const target = Math.max(
+                    1,
+                    Number(document.getElementById("target").value) || 2500
+                );
+
+                const filtered = ranked
+                    .slice(0, target)
+                    .map(item => item.word);
+
+                // Download the filtered dictionary.
+                const blob = new Blob(
+                    [filtered.join("\n")],
+                    { type: "text/plain" }
+                );
+
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement("a");
+
+                link.href = url;
+                link.download = "filtered_dictionary.txt";
+                link.click();
+
+                URL.revokeObjectURL(url);
+
+                status.textContent = "Finished!";
+
+                results.textContent =
+                    `Original tokens: ${tokens.length}\n` +
+                    `Valid five-letter words: ${words.length}\n` +
+                    `Matched frequency database: ${ranked.length}\n` +
+                    `Not found in database: ${words.length - ranked.length}\n` +
+                    `Words kept: ${filtered.length}\n\n` +
+                    `First 50 results:\n` +
+                    filtered.slice(0, 50).join(", ");
+
+                if (filtered.length < target) {
+                    status.textContent +=
+                        " Fewer than the requested number matched.";
+                }
+
+            } catch (error) {
+                status.textContent = "Error: " + error.message;
+            } finally {
+                button.disabled = false;
+            }
+        }
+    </script>
+
+</body>
+</html>
