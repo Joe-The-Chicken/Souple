@@ -12,7 +12,7 @@ function getGridAsString() {
 
 export default function updateColors(correct) {
     const gridString = getGridAsString();
-    const size = Math.sqrt(gridString.length);
+    const size = 5;
     const cells = [...grid.children];
 
     let c = 0;

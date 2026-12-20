@@ -1,7 +1,7 @@
 const grid = document.getElementById('grid');
 
 function getNums(cur, correct) {
-    const size = Math.sqrt(cur.length);
+    const size = 5;
 
     let c = 0;
     let a = 0;
@@ -68,7 +68,7 @@ function getNums(cur, correct) {
     };
 }
 
-function shuffleLetters(str, num = 4) {
+function shuffleLetters(str) {
     function attempt() {
         return str.split('').sort(() => Math.random() - 0.5).join('');
     }
@@ -77,12 +77,12 @@ function shuffleLetters(str, num = 4) {
         const shuffled = attempt();
         const nums = getNums(shuffled, str);
 
-        if(nums.correct == 4 && nums.almost <= 6) {
+        if(nums.correct == 5 && nums.almost <= 9) {
             return shuffled;
         }
     }
 
-    shuffleLetters(str, num); // Retry if no valid shuffle found
+    shuffleLetters(str); // Retry if no valid shuffle found
 }
 
 export default function buildGrid(str, savedGrid = null) {

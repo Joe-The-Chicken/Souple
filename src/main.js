@@ -38,7 +38,7 @@ function update() {
 
     h1.style.setProperty(
         "--progress",
-        `${(correct - 4) * 100 / (16 - 4)}%` // 4 is the guaranteed correct letters
+        `${(correct - 5) * 100 / (25 - 5)}%` // 4 is the guaranteed correct letters
     );
 
     // Save the current arrangement
@@ -46,14 +46,14 @@ function update() {
     progress.curSwaps = swaps;
     saveDailyProgress(progress);
 
-    if (correct === 16 && !progress.completed) {
+    if (correct === 25 && !progress.completed) {
         completeDailyGrid(progress);
 
         const data = JSON.parse(localStorage.getItem("dailyProgress")) || {};
         document.getElementById("currentStreak").textContent = data.streak || 0;
         document.getElementById("topStreak").textContent = data.longestStreak || 0;
     } else {
-        if(correct < 16) requestAnimationFrame(update);
+        if(correct < 25) requestAnimationFrame(update);
     }
 }
 

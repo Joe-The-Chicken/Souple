@@ -23,7 +23,7 @@ async function update() {
     const h1 = document.querySelector("h1");
     h1.style.setProperty("--progress", `${(correct - startNum)*100/(16 - startNum)}%`);
 
-    if(correct == 16) {
+    if(correct == 25) {
         setTimeout(() => {
             document.getElementById('grid').classList.add("fade");
             setTimeout(() => {

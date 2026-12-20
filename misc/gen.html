@@ -113,6 +113,9 @@ let words = [];
 let wordSet = new Set();
 let prefixes = new Set();
 
+let positionBuckets = [];
+let nextLetters = new Map();
+
 let grid = [];
 let usedWords = new Set();
 
@@ -123,7 +126,7 @@ let running = false;
 let stopRequested = false;
 let iterator = null;
 
-let SIZE = 4;
+let SIZE = 5;
 
 // --------------------------------------------------
 // PREPARE DICTIONARY
@@ -134,16 +137,82 @@ function prepareDictionary(input) {
         input.toLowerCase()
             .split(/[\s,;]+/)
             .map(w => w.trim())
+            .filter(w => w.length === SIZE && /^[a-z]+$/.test(w))
     )];
 
     wordSet = new Set(words);
     prefixes = new Set();
 
+    positionBuckets = Array.from(
+        { length: SIZE },
+        () => Array.from({ length: 26 }, () => [])
+    );
+
+    nextLetters = new Map();
+
     for (const word of words) {
-        for (let i = 1; i <= SIZE; i++) {
-            prefixes.add(word.slice(0, i));
+        for (let i = 0; i < SIZE; i++) {
+            const letter = word[i];
+
+            // Index words by their character at each position.
+            positionBuckets[i][letter.charCodeAt(0) - 97].push(word);
+
+            // Record which letters can follow each prefix.
+            const prefix = word.slice(0, i);
+
+            if (!nextLetters.has(prefix)) {
+                nextLetters.set(prefix, new Set());
+            }
+
+            nextLetters.get(prefix).add(letter);
+
+            prefixes.add(word.slice(0, i + 1));
         }
     }
+}
+
+function getCandidates() {
+    if (grid.length === 0) return words;
+
+    const allowed = [];
+
+    for (let col = 0; col < SIZE; col++) {
+        let prefix = "";
+
+        for (const row of grid) {
+            prefix += row[col];
+        }
+
+        const letters = nextLetters.get(prefix);
+
+        if (!letters) return [];
+
+        allowed.push(letters);
+    }
+
+    // Find the most restrictive position.
+    let smallest = null;
+
+    for (let col = 0; col < SIZE; col++) {
+        const candidates = [];
+
+        for (const letter of allowed[col]) {
+            const bucket = positionBuckets[col][
+                letter.charCodeAt(0) - 97
+            ];
+
+            candidates.push(...bucket);
+        }
+
+        if (smallest === null || candidates.length < smallest.length) {
+            smallest = candidates;
+        }
+    }
+
+    // Check the remaining positional constraints.
+    return smallest.filter(word =>
+        allowed.every((letters, col) => letters.has(word[col]))
+    );
 }
 
 // --------------------------------------------------
@@ -204,7 +273,7 @@ function* search() {
         return;
     }
 
-    for (const word of words) {
+    for (const word of getCandidates()) {
 
         if (stopRequested) return;
 
@@ -305,7 +374,9 @@ function runChunk() {
 
     document.getElementById("status").textContent =
         `Searching... ${nodes.toLocaleString()} candidates tested. ` +
-        `${solutions.length.toLocaleString()} grids found.`;
+        `${solutions.length.toLocaleString()} grids found.` +
+        // show the current first word to show the progress of the search
+        (grid.length > 0 ? ` Current first word: ${grid[0]} (${words.indexOf(grid[0])+1}/${words.length})` : "");
 
     // Let the browser render before continuing.
     setTimeout(runChunk, 0);

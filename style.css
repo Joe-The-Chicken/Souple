@@ -3,18 +3,18 @@
 :root {
     --unit: min(9vw / 16, 1vh);
 
-    --soupBase: #b12f20;
-    --soupShadow: #7d0f0f;
+    --soupBase: #ae3b2e;
+    --soupShadow: #812222;
 
-    --letterBase: #BF7F43;
-    --letterShadow: #714122;
-    --letterHeavy: #391d16;
+    --letterBase: #bd8c5f;
+    --letterShadow: #6f4930;
+    --letterHeavy: #3b221c;
 
-    --semiBase: #c55a28;
-    --semiShadow: #5b2015;
+    --semiBase: #c0643a;
+    --semiShadow: #58261e;
 
-    --bgBase: #1e0a05;
-    --bgShadow: #140603;
+    --bgBase: #2c130d;
+    --bgShadow: #1b0a07;
 }
 
 * {
@@ -98,8 +98,8 @@ h1 {
 #grid {
     display: grid;
     padding: var(--unit);
-    grid-template-columns: repeat(4, calc(12 * var(--unit)));
-    grid-template-rows: repeat(4, calc(12 * var(--unit)));
+    grid-template-columns: repeat(5, calc(9 * var(--unit)));
+    grid-template-rows: repeat(5, calc(9 * var(--unit)));
 
     opacity: 100%;
 
@@ -115,8 +115,8 @@ h1 {
     align-items: center;
     justify-content: center;
 
-    width: calc(10 * var(--unit));
-    height: calc(10 * var(--unit));
+    width: calc(8 * var(--unit));
+    height: calc(8 * var(--unit));
     margin: var(--unit);
 
     background-color: var(--letterBase);
