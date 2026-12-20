@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&display=swap');
 
 :root {
-    --unit: min(9vw / 16, 1vh);
+    --unit: calc(min(9vw, 16vh)/16);
 
     --soupBase: #ae3b2e;
     --soupShadow: #812222;
@@ -51,7 +51,7 @@ body {
 
 h1 {
     padding-bottom: calc(2 * var(--unit));
-    font-size: calc(10 * var(--unit));
+    font-size: calc(12 * var(--unit));
     user-select: none;
 
     background: linear-gradient(
@@ -81,8 +81,8 @@ h1 {
 #grid {
     display: grid;
     padding: var(--unit);
-    grid-template-columns: repeat(5, calc(9 * var(--unit)));
-    grid-template-rows: repeat(5, calc(9 * var(--unit)));
+    grid-template-columns: repeat(5, calc(12 * var(--unit)));
+    grid-template-rows: repeat(5, calc(12 * var(--unit)));
 
     opacity: 100%;
 
@@ -98,15 +98,15 @@ h1 {
     align-items: center;
     justify-content: center;
 
-    width: calc(8 * var(--unit));
-    height: calc(8 * var(--unit));
+    width: calc(10 * var(--unit));
+    height: calc(10 * var(--unit));
     margin: var(--unit);
 
     background-color: var(--letterBase);
 
     border-radius: calc(2 * var(--unit));
 
-    font-size: calc(7 * var(--unit));
+    font-size: calc(9 * var(--unit));
     color: var(--letterShadow);
     text-transform: uppercase;
 
@@ -190,4 +190,41 @@ h2 {
 .stat-value {
     font-size: calc(5 * var(--unit));
     color: var(--letterShadow);
+}
+
+#exit {
+    position: absolute;
+    left: calc(2.5 * var(--unit));
+    top: calc(2.5 * var(--unit));
+
+    color: var(--letterBase);
+    font-size: calc(8 * var(--unit));
+
+    filter: drop-shadow(var(--unit) var(--unit) 0px var(--soupShadow));
+
+    user-select: none;
+    cursor: pointer;
+
+    transition: filter 0.4s ease, color 0.4s ease;
+}
+
+#exit:hover {
+    filter: none;
+    color: var(--soupShadow);
+}
+
+#infinite {
+    color: var(--letterShadow);
+    font-size: calc(12 * var(--unit));
+    font-weight: 900;
+
+    user-select: none;
+    cursor: pointer;
+
+    transition: filter 0.4s ease, color 0.4s ease;
+}
+
+#infinite:hover {
+    filter: none;
+    color: var(--letterHeavy);
 }

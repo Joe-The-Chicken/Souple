@@ -9,7 +9,7 @@ let startNum;
 function init() {
     grid = getRandGrid();
 
-    buildGrid(grid, null);
+    buildGrid(grid);
     initDrag();
 
     startNum = -1;
@@ -21,7 +21,7 @@ async function update() {
     if(startNum == -1) startNum = correct;
 
     const h1 = document.querySelector("h1");
-    h1.style.setProperty("--progress", `${(correct - startNum)*100/(16 - startNum)}%`);
+    h1.style.setProperty("--progress", `${(correct - startNum)*100/(25 - startNum)}%`);
 
     if(correct == 25) {
         setTimeout(() => {

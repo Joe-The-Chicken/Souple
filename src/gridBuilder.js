@@ -82,7 +82,7 @@ function shuffleLetters(str) {
         }
     }
 
-    shuffleLetters(str); // Retry if no valid shuffle found
+    return shuffleLetters(str); // Retry if no valid shuffle found
 }
 
 export default function buildGrid(str, savedGrid = null) {
