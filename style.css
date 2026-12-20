@@ -12,9 +12,6 @@
 
     --semiBase: #c0643a;
     --semiShadow: #58261e;
-
-    --bgBase: #2c130d;
-    --bgShadow: #1b0a07;
 }
 
 * {
@@ -32,7 +29,7 @@ body {
 
     overflow: hidden;
 
-    background-color: var(--bgBase);
+    background-color: var(--soupBase);
 }
 
 #game {
@@ -59,8 +56,8 @@ h1 {
 
     background: linear-gradient(
         to right,
-        var(--soupBase) 0%,
-        var(--soupBase) var(--progress),
+        var(--semiBase) 0%,
+        var(--semiBase) var(--progress),
         var(--letterBase) var(--progress),
         var(--letterBase) 100%
     );
@@ -68,6 +65,8 @@ h1 {
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
+
+    filter: drop-shadow(var(--unit) var(--unit) 0px var(--soupShadow));
 
     transition: --progress 1s ease-in-out;
 }
@@ -77,22 +76,6 @@ h1 {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-}
-
-#bowl {
-    width: calc(110 * var(--unit));
-    height: calc(65 * var(--unit));
-
-    border-radius: 100%;
-    background-color: var(--soupBase);
-
-    border: #7d0f0f solid calc(2 * var(--unit));
-
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0px calc(1 * var(--unit)) 0px calc(3 * var(--unit)) var(--bgShadow);
 }
 
 #grid {
@@ -182,6 +165,8 @@ p {
     align-items: center;
     justify-content: center;
     gap: calc(5 * var(--unit));
+
+    box-shadow: calc(1 * var(--unit)) 0px calc(4 * var(--unit)) 0px var(--soupShadow);
 }
 
 .sidebar:hover {

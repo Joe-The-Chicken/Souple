@@ -9,7 +9,7 @@ let startNum;
 function init() {
     grid = getRandGrid();
 
-    buildGrid(grid);
+    buildGrid(grid, null);
     initDrag();
 
     startNum = -1;
