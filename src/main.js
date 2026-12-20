@@ -48,7 +48,10 @@ function update() {
 
     if (correct === 16 && !progress.completed) {
         completeDailyGrid(progress);
-        // Handle victory here
+
+        const data = JSON.parse(localStorage.getItem("dailyProgress")) || {};
+        document.getElementById("currentStreak").textContent = data.streak || 0;
+        document.getElementById("topStreak").textContent = data.longestStreak || 0;
     } else {
         if(correct < 16) requestAnimationFrame(update);
     }
