@@ -26,6 +26,16 @@ export function loadDailyProgress() {
         lastCompletedDate: null
     };
 
+    if(data.savedGrid.length == 16) data = {
+        date: null,
+        savedGrid: null,
+        curSwaps: 0,
+        completed: false,
+        streak: 0,
+        longestStreak: 0,
+        lastCompletedDate: null
+    }
+
     // New day: discard yesterday's unfinished grid
     if (data.date !== today) {
         if (
