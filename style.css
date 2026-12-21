@@ -277,6 +277,7 @@
         padding-bottom: calc(2 * var(--unit));
         font-size: calc(12 * var(--unit));
         user-select: none;
+        touch-action: none;
 
         width: calc(80 * var(--unit));
         text-align: center;
@@ -341,6 +342,7 @@
 
         cursor: grab;
         user-select: none;
+        touch-action: none;
 
         transition: transform 0.25s ease, opacity 0.15s ease, color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
     }

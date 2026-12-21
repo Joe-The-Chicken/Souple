@@ -1,48 +1,97 @@
+
 export default function initDrag() {
     const grid = document.getElementById('grid');
     let draggedItem = null;
+    let startX = 0;
+    let startY = 0;
+    let isDragging = false;
 
-    grid.addEventListener('dragstart', (e) => {
-      if (!e.target.classList.contains('letter')) return;
-      draggedItem = e.target;
-      e.target.classList.add('dragging');
+    grid.querySelectorAll('.letter').forEach(letter => {
+        letter.draggable = false;
     });
 
-    grid.addEventListener('dragend', (e) => {
-      if (!e.target.classList.contains('letter')) return;
-      e.target.classList.remove('dragging');
-      document.querySelectorAll('.letter').forEach(el => el.classList.remove('over'));
+    grid.addEventListener('pointerdown', (e) => {
+        const target = e.target.closest('.letter');
+        if (!target) return;
+
+        draggedItem = target;
+        isDragging = false;
+
+        startX = e.clientX;
+        startY = e.clientY;
+
+        target.setPointerCapture(e.pointerId);
     });
 
-    grid.addEventListener('dragover', (e) => {
-      e.preventDefault(); // Required to allow dropping
+    grid.addEventListener('pointermove', (e) => {
+        if (!draggedItem) return;
+
+        // Prevent accidental drags from tiny movements
+        const distance = Math.hypot(
+            e.clientX - startX,
+            e.clientY - startY
+        );
+
+        if (!isDragging && distance < 5) return;
+
+        isDragging = true;
+        draggedItem.classList.add('dragging');
+
+        // Find the letter currently underneath the pointer
+        const target = document.elementFromPoint(
+            e.clientX,
+            e.clientY
+        )?.closest('.letter');
+
+        grid.querySelectorAll('.letter').forEach(el => {
+            el.classList.toggle(
+                'over',
+                el === target && el !== draggedItem
+            );
+        });
     });
 
-    grid.addEventListener('dragenter', (e) => {
-      if (e.target.classList.contains('letter') && e.target !== draggedItem) {
-        e.target.classList.add('over');
-      }
+    grid.addEventListener('pointerup', (e) => {
+        if (!draggedItem) return;
+
+        if (isDragging) {
+            const targetItem = document.elementFromPoint(
+                e.clientX,
+                e.clientY
+            )?.closest('.letter');
+
+            if (targetItem && targetItem !== draggedItem) {
+                const placeholder = document.createElement('div');
+
+                grid.insertBefore(placeholder, draggedItem);
+                grid.insertBefore(draggedItem, targetItem);
+                grid.insertBefore(targetItem, placeholder);
+                grid.removeChild(placeholder);
+
+                document.dispatchEvent(new Event("swap"));
+            }
+        }
+
+        draggedItem.classList.remove('dragging');
+
+        grid.querySelectorAll('.letter').forEach(el => {
+            el.classList.remove('over');
+        });
+
+        draggedItem = null;
+        isDragging = false;
     });
 
-    grid.addEventListener('dragleave', (e) => {
-      if (e.target.classList.contains('letter')) {
-        e.target.classList.remove('over');
-      }
-    });
+    grid.addEventListener('pointercancel', () => {
+        if (!draggedItem) return;
 
-    grid.addEventListener('drop', (e) => {
-      e.preventDefault();
-      const targetItem = e.target;
+        draggedItem.classList.remove('dragging');
 
-      if (targetItem.classList.contains('letter') && targetItem !== draggedItem) {
-        // Swap the two DOM nodes using a temporary placeholder
-        const placeholder = document.createElement('div');
-        grid.insertBefore(placeholder, draggedItem);
-        grid.insertBefore(draggedItem, targetItem);
-        grid.insertBefore(targetItem, placeholder);
-        grid.removeChild(placeholder);
+        grid.querySelectorAll('.letter').forEach(el => {
+            el.classList.remove('over');
+        });
 
-        document.dispatchEvent(new Event("swap"));
-      }
+        draggedItem = null;
+        isDragging = false;
     });
 }
