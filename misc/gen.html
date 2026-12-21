@@ -126,6 +126,9 @@ let running = false;
 let stopRequested = false;
 let iterator = null;
 
+let startTime = 0;
+let startWordIndex = 0;
+
 let SIZE = 5;
 
 // --------------------------------------------------
@@ -285,6 +288,10 @@ function* search() {
         grid.push(word);
         usedWords.add(word);
 
+        if (grid.length === 1) {
+            startWordIndex = words.indexOf(word) + 1;
+        }
+
         // Only continue if all columns have
         // a possible dictionary completion.
         if (validPrefixes()) {
@@ -297,12 +304,32 @@ function* search() {
 
         // Yield periodically so the browser
         // can update the progress display.
-        if (nodes % 10000 === 0) {
+        if (nodes % 5000 === 0) {
             yield null;
         }
 
         if (stopRequested) return;
     }
+}
+
+function formatTime(ms) {
+    const seconds = Math.ceil(ms / 1000);
+
+    if (seconds < 60) {
+        return `${seconds} seconds`;
+    }
+
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+
+    if (minutes < 60) {
+        return `${minutes}m ${remainingSeconds}s`;
+    }
+
+    const hours = Math.floor(minutes / 60);
+    const remainingMinutes = minutes % 60;
+
+    return `${hours}h ${remainingMinutes}m`;
 }
 
 // --------------------------------------------------
@@ -340,6 +367,9 @@ function startGeneration() {
     document.getElementById("grid").innerHTML = "";
     document.getElementById("results").textContent = "";
 
+    startTime = Date.now();
+    startWordIndex = 0;
+
     runChunk();
 }
 
@@ -372,11 +402,22 @@ function runChunk() {
         solutions.push(result.value);
     }
 
+    const elapsed = Date.now() - startTime;
+    const completed = startWordIndex;
+    const remaining = words.length - completed;
+
+    const estimatedRemaining = completed > 0
+        ? elapsed * (remaining / completed)
+        : 0;
+
     document.getElementById("status").textContent =
         `Searching... ${nodes.toLocaleString()} candidates tested. ` +
-        `${solutions.length.toLocaleString()} grids found.` +
-        // show the current first word to show the progress of the search
-        (grid.length > 0 ? ` Current first word: ${grid[0]} (${words.indexOf(grid[0])+1}/${words.length})` : "");
+        `${solutions.length.toLocaleString()} grids found.\n` +
+        `Words: ${completed.toLocaleString()} / ${words.length.toLocaleString()}\n` +
+        `Estimated time remaining: ${
+            completed > 0 ? formatTime(estimatedRemaining) : "Calculating..."
+        }\n` +
+        (grid.length > 0 ? `Current first word: ${grid[0]}` : "");
 
     // Let the browser render before continuing.
     setTimeout(runChunk, 0);
