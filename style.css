@@ -235,24 +235,27 @@
 
 @media (orientation: portrait) {
     :root {
-        --unit: calc(min(16vw, 9vh)/16);
+        --unit: calc(min(16vw, 9svh)/16);
     }
 
     body {
         width: 100vw;
-        height: 100vh;
+        height: 100svh;
 
         display: flex;
         flex-direction: column-reverse;
 
         overflow: hidden;
 
-        background-color: var(--soupBase);
+        background-color: var(--letterBase);
     }
 
     #game {
         width: 100vw;
         height: 70vh;
+        height: 70svh;
+
+        padding-bottom: 5svh;
 
         display: flex;
         flex-direction: column;
@@ -260,6 +263,8 @@
 
         padding-top: calc(4 * var(--unit));
         overflow:visible;
+
+        background-color: var(--soupBase);
     }
 
     @property --progress {
@@ -270,7 +275,7 @@
 
     h1 {
         padding-bottom: calc(2 * var(--unit));
-        font-size: calc(14 * var(--unit));
+        font-size: calc(12 * var(--unit));
         user-select: none;
 
         width: calc(80 * var(--unit));
@@ -363,7 +368,8 @@
     }
 
     .spacer {
-        height: 30vh;
+        height: 30svh;
+        background-color: var(--soupBase);
     }
 
     p {
@@ -375,11 +381,9 @@
     .sidebar {
         width: 100vw;
         height: 25vh;
+        height: 25svh;
 
         flex-shrink: 0;
-        margin-top: 5vh;
-
-
 
         background-color: var(--letterBase);
         border-right: var(--bgShadow) solid calc(2 * var(--unit));
@@ -442,7 +446,7 @@
     #infinite {
         position: absolute;
         right: calc(2.5 * var(--unit));
-        bottom: calc(25vh + 1 * var(--unit));
+        bottom: calc(25svh + 1 * var(--unit));
 
         color: var(--letterBase);
         font-size: calc(12 * var(--unit));
