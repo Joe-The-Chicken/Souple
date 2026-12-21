@@ -69,6 +69,9 @@
         background-clip: text;
         color: transparent;
 
+        word-spacing: calc(-5 * var(--unit));
+        letter-spacing: calc(3 * var(--unit));
+
         filter: drop-shadow(var(--unit) var(--unit) 0px var(--soupShadow));
 
         transition: --progress 1s ease-in-out;
@@ -294,6 +297,8 @@
         background-clip: text;
         color: transparent;
 
+        letter-spacing: calc(3 * var(--unit));
+
         filter: drop-shadow(var(--unit) var(--unit) 0px var(--soupShadow));
 
         transition: --progress 1s ease-in-out;
@@ -315,6 +320,8 @@
         opacity: 100%;
 
         transition: opacity 0.8s ease;
+
+        touch-action: none;
     }
 
     #grid.fade {
@@ -343,6 +350,8 @@
         cursor: grab;
         user-select: none;
         touch-action: none;
+        -webkit-user-select: none;
+        -webkit-user-drag: none;
 
         transition: transform 0.25s ease, opacity 0.15s ease, color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
     }
